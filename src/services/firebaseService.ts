@@ -1,5 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import * as FirebaseAuth from "firebase/auth";
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -9,13 +10,18 @@ import {
   signOut,
   type Auth,
   type Persistence,
-} from 'firebase/auth';
-import * as FirebaseAuth from 'firebase/auth';
-import { doc, getDoc, getFirestore, setDoc, type Firestore } from 'firebase/firestore';
+} from "firebase/auth";
+import {
+  doc,
+  getDoc,
+  getFirestore,
+  setDoc,
+  type Firestore,
+} from "firebase/firestore";
 
-import type { AppData } from '@/src/types/budget';
-import { errorCode } from '@/src/utils/errors';
-import { sanitizeAppData } from '@/src/utils/sanitize';
+import type { AppData } from "@/src/types/budget";
+import { errorCode } from "@/src/utils/errors";
+import { sanitizeAppData } from "@/src/utils/sanitize";
 
 export interface AuthAccount {
   uid: string;
@@ -28,18 +34,23 @@ export interface FirebaseConfigStatus {
 }
 
 const REQUIRED_KEYS = [
-  'EXPO_PUBLIC_FIREBASE_API_KEY',
-  'EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN',
-  'EXPO_PUBLIC_FIREBASE_PROJECT_ID',
-  'EXPO_PUBLIC_FIREBASE_APP_ID',
+  "EXPO_PUBLIC_FIREBASE_API_KEY",
+  "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN",
+  "EXPO_PUBLIC_FIREBASE_PROJECT_ID",
+  "EXPO_PUBLIC_FIREBASE_APP_ID",
 ] as const;
 
 let firebaseApp: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let firestore: Firestore | null = null;
 
-function readConfigValue(name: (typeof REQUIRED_KEYS)[number] | 'EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET' | 'EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID') {
-  return process.env[name]?.trim() ?? '';
+function readConfigValue(
+  name:
+    | (typeof REQUIRED_KEYS)[number]
+    | "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET"
+    | "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+) {
+  return process.env[name]?.trim() ?? "";
 }
 
 export function getFirebaseConfigStatus(): FirebaseConfigStatus {
@@ -55,15 +66,19 @@ function getFirebaseApp(): FirebaseApp {
   if (firebaseApp) return firebaseApp;
   const status = getFirebaseConfigStatus();
   if (!status.configured) {
-    throw new Error('Add your Firebase keys to the .env file before using cloud backup.');
+    throw new Error(
+      "Add your Firebase keys to the .env file before using cloud backup.",
+    );
   }
   const config = {
-    apiKey: readConfigValue('EXPO_PUBLIC_FIREBASE_API_KEY'),
-    authDomain: readConfigValue('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN'),
-    projectId: readConfigValue('EXPO_PUBLIC_FIREBASE_PROJECT_ID'),
-    storageBucket: readConfigValue('EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET'),
-    messagingSenderId: readConfigValue('EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID'),
-    appId: readConfigValue('EXPO_PUBLIC_FIREBASE_APP_ID'),
+    apiKey: readConfigValue("EXPO_PUBLIC_FIREBASE_API_KEY"),
+    authDomain: readConfigValue("EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN"),
+    projectId: readConfigValue("EXPO_PUBLIC_FIREBASE_PROJECT_ID"),
+    storageBucket: readConfigValue("EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET"),
+    messagingSenderId: readConfigValue(
+      "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+    ),
+    appId: readConfigValue("EXPO_PUBLIC_FIREBASE_APP_ID"),
   };
   firebaseApp = getApps()[0] ?? initializeApp(config);
   return firebaseApp;
@@ -74,7 +89,7 @@ function reactNativePersistence(): Persistence {
     getReactNativePersistence?: (storage: typeof AsyncStorage) => Persistence;
   };
   if (!authModule.getReactNativePersistence) {
-    throw new Error('Firebase auth persistence is unavailable in this build.');
+    throw new Error("Firebase auth persistence is unavailable in this build.");
   }
   return authModule.getReactNativePersistence(AsyncStorage);
 }
@@ -87,7 +102,7 @@ function getFirebaseAuth(): Auth {
       persistence: reactNativePersistence(),
     });
   } catch (error) {
-    if (errorCode(error) !== 'auth/already-initialized') throw error;
+    if (errorCode(error) !== "auth/already-initialized") throw error;
     auth = getAuth(app);
   }
   return auth;
@@ -102,7 +117,11 @@ function getDb(): Firestore {
 function withTimeout<T>(promise: Promise<T>, ms = 20_000): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(new Error('The request took too long. Check your connection and try again.'));
+      reject(
+        new Error(
+          "The request took too long. Check your connection and try again.",
+        ),
+      );
     }, ms);
     promise.then(
       (value) => {
@@ -119,37 +138,47 @@ function withTimeout<T>(promise: Promise<T>, ms = 20_000): Promise<T> {
 
 export function mapAuthError(error: unknown): string {
   switch (errorCode(error)) {
-    case 'auth/invalid-email':
-      return 'Enter a valid email address.';
-    case 'auth/user-not-found':
-    case 'auth/wrong-password':
-    case 'auth/invalid-credential':
-      return 'Email or password is incorrect.';
-    case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Sign in instead.';
-    case 'auth/weak-password':
-      return 'Use a password with at least 6 characters.';
-    case 'auth/network-request-failed':
-      return 'You appear to be offline. Check your connection and try again.';
-    case 'auth/too-many-requests':
-      return 'Too many attempts. Wait a moment and try again.';
+    case "auth/invalid-email":
+      return "Enter a valid email address.";
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/invalid-credential":
+      return "Email or password is incorrect.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Sign in instead.";
+    case "auth/weak-password":
+      return "Use a password with at least 6 characters.";
+    case "auth/network-request-failed":
+      return "You appear to be offline. Check your connection and try again.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Wait a moment and try again.";
     default:
-      return error instanceof Error && error.message ? error.message : 'Something went wrong. Please try again.';
+      return error instanceof Error && error.message
+        ? error.message
+        : "Something went wrong. Please try again.";
   }
 }
 
 export function mapCloudError(error: unknown): string {
   const code = errorCode(error);
-  if (code === 'unavailable' || code === 'auth/network-request-failed' || code === 'deadline-exceeded') {
-    return 'You appear to be offline. Backup and restore need an internet connection.';
+  if (
+    code === "unavailable" ||
+    code === "auth/network-request-failed" ||
+    code === "deadline-exceeded"
+  ) {
+    return "You appear to be offline. Backup and restore need an internet connection.";
   }
-  if (code === 'permission-denied') {
-    return 'Cloud access was denied. Deploy the Firestore rules so each person can only open their own backup.';
+  if (code === "permission-denied") {
+    return "Cloud access was denied. Deploy the Firestore rules so each person can only open their own backup.";
   }
-  return error instanceof Error && error.message ? error.message : 'Cloud backup could not be completed.';
+  return error instanceof Error && error.message
+    ? error.message
+    : "Cloud backup could not be completed.";
 }
 
-export function subscribeToAuth(listener: (account: AuthAccount | null) => void): () => void {
+export function subscribeToAuth(
+  listener: (account: AuthAccount | null) => void,
+): () => void {
   if (!isFirebaseConfigured()) {
     listener(null);
     return () => undefined;
@@ -164,15 +193,25 @@ export function subscribeToAuth(listener: (account: AuthAccount | null) => void)
   }
 }
 
-export async function signUpWithEmail(email: string, password: string): Promise<void> {
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+): Promise<void> {
   try {
-    await createUserWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
+    await createUserWithEmailAndPassword(
+      getFirebaseAuth(),
+      email.trim(),
+      password,
+    );
   } catch (error) {
     throw new Error(mapAuthError(error));
   }
 }
 
-export async function signInWithEmail(email: string, password: string): Promise<void> {
+export async function signInWithEmail(
+  email: string,
+  password: string,
+): Promise<void> {
   try {
     await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
   } catch (error) {
@@ -188,11 +227,14 @@ export async function signOutAccount(): Promise<void> {
   }
 }
 
-export async function backupToCloud(data: AppData, userId: string): Promise<void> {
+export async function backupToCloud(
+  data: AppData,
+  userId: string,
+): Promise<void> {
   try {
     await withTimeout(
-      setDoc(doc(getDb(), 'users', userId, 'backups', 'latest'), {
-        app: 'MyBudget',
+      setDoc(doc(getDb(), "users", userId, "backups", "latest"), {
+        app: "MyBudget",
         version: 1,
         updatedAt: data.updatedAt,
         data,
@@ -205,14 +247,21 @@ export async function backupToCloud(data: AppData, userId: string): Promise<void
 
 export async function fetchCloudBackup(userId: string): Promise<AppData> {
   try {
-    const snapshot = await withTimeout(getDoc(doc(getDb(), 'users', userId, 'backups', 'latest')));
-    if (!snapshot.exists()) throw new Error('No cloud backup was found for this account.');
+    const snapshot = await withTimeout(
+      getDoc(doc(getDb(), "users", userId, "backups", "latest")),
+    );
+    if (!snapshot.exists())
+      throw new Error("No cloud backup was found for this account.");
     const payload = snapshot.data() as { data?: unknown };
     const restored = sanitizeAppData(payload.data);
-    if (!restored) throw new Error('This backup could not be read.');
+    if (!restored) throw new Error("This backup could not be read.");
     return restored;
   } catch (error) {
-    if (error instanceof Error && (error.message.startsWith('No cloud') || error.message.startsWith('This backup'))) {
+    if (
+      error instanceof Error &&
+      (error.message.startsWith("No cloud") ||
+        error.message.startsWith("This backup"))
+    ) {
       throw error;
     }
     throw new Error(mapCloudError(error));
