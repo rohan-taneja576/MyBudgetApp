@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/src/context/ThemeContext';
 
-export function FormScreen({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (

@@ -9,13 +9,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.mybudget.app",
+      "bundleIdentifier": "com.rohan.mybudget2026",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.mybudget.app",
+      "package": "com.rohantaneja.mybudget",
       "adaptiveIcon": {
         "backgroundColor": "#F6F3EE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

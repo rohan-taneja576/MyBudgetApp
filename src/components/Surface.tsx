@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radius } from '@/src/constants/theme';
 import { useTheme } from '@/src/context/ThemeContext';
 
 interface SurfaceProps {
-  children: React.ReactNode;
+  children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   padded?: boolean;

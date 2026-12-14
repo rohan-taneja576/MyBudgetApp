@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { createInitialData } from '@/src/constants/initialBudget';
+import { createInitialData, withoutBuiltInStarter } from '@/src/constants/initialBudget';
 import type { AppData } from '@/src/types/budget';
 import { sanitizeAppData } from '@/src/utils/sanitize';
 
@@ -40,6 +40,12 @@ async function readAppData(): Promise<AppData> {
 
   const data = sanitizeAppData(parsed);
   if (!data) throw new Error('Saved budget data on this phone is incomplete.');
+
+  const next = withoutBuiltInStarter(data);
+  if (next !== data) {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return next;
+  }
   return data;
 }
 

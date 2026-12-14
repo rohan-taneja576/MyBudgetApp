@@ -2,12 +2,13 @@ import { View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { CustomButton } from '@/src/components/CustomButton';
+import { EmptyState } from '@/src/components/EmptyState';
 import { MonthSwitcher } from '@/src/components/MonthSwitcher';
 import { Screen } from '@/src/components/Screen';
 import { Surface } from '@/src/components/Surface';
 import { useBudget } from '@/src/context/BudgetContext';
 import { useTheme } from '@/src/context/ThemeContext';
-import { openMonthBudget } from '@/src/navigation/routes';
+import { openCategoryForm, openMonthBudget } from '@/src/navigation/routes';
 import { formatINR, formatPercent } from '@/src/utils/currency';
 
 function Row({ label, value, emphasize }: { label: string; value: string; emphasize?: boolean }) {
@@ -49,6 +50,15 @@ export function ReportsScreen() {
       </Surface>
       {summary.customized ? <AppText variant="caption" muted>This month uses a custom budget. Other months are unchanged.</AppText> : null}
       <AppText variant="heading">Category spending</AppText>
+      {summary.categories.length === 0 ? (
+        <EmptyState
+          icon="shape-outline"
+          title="No categories yet"
+          message="Add a category and set the amount you want to spend on it."
+          actionLabel="Add category"
+          onAction={() => openCategoryForm()}
+        />
+      ) : null}
       {summary.categories.map((item) => (
         <Surface key={item.category.id} style={{ gap: 4 }}>
           <AppText variant="body" style={{ fontWeight: '700' }}>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/src/context/ThemeContext';
@@ -5,7 +6,7 @@ import { useTheme } from '@/src/context/ThemeContext';
 type Variant = 'hero' | 'title' | 'heading' | 'body' | 'label' | 'caption' | 'amount';
 
 interface AppTextProps {
-  children: React.ReactNode;
+  children: ReactNode;
   variant?: Variant;
   muted?: boolean;
   color?: string;

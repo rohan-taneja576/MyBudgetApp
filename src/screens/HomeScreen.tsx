@@ -22,7 +22,11 @@ export function HomeScreen() {
       </View>
       {storageError ? <Banner tone="danger" message={storageError} actionLabel="Try saving again" onAction={retrySave} /> : null}
       <BudgetCard summary={summary} onChangeMonth={setViewMonth} />
-      {summary.unallocated < 0 ? (
+      {summary.categories.length === 0 && summary.totalBudget === 0 ? (
+        <AppText variant="caption" muted>
+          Set your monthly total in Manage, then add the categories you spend on.
+        </AppText>
+      ) : summary.unallocated < 0 ? (
         <Banner tone="warning" message="Allocated category budgets are higher than the total monthly budget." />
       ) : (
         <AppText variant="caption" muted>

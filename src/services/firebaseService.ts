@@ -19,6 +19,7 @@ import {
   type Firestore,
 } from "firebase/firestore";
 
+import { withoutBuiltInStarter } from "@/src/constants/initialBudget";
 import type { AppData } from "@/src/types/budget";
 import { errorCode } from "@/src/utils/errors";
 import { sanitizeAppData } from "@/src/utils/sanitize";
@@ -49,8 +50,26 @@ function readConfigValue(
     | (typeof REQUIRED_KEYS)[number]
     | "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET"
     | "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
-) {
-  return process.env[name]?.trim() ?? "";
+): string {
+  switch (name) {
+    case "EXPO_PUBLIC_FIREBASE_API_KEY":
+      return process.env.EXPO_PUBLIC_FIREBASE_API_KEY?.trim() ?? "";
+
+    case "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN":
+      return process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() ?? "";
+
+    case "EXPO_PUBLIC_FIREBASE_PROJECT_ID":
+      return process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID?.trim() ?? "";
+
+    case "EXPO_PUBLIC_FIREBASE_APP_ID":
+      return process.env.EXPO_PUBLIC_FIREBASE_APP_ID?.trim() ?? "";
+
+    case "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET":
+      return process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim() ?? "";
+
+    case "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID":
+      return process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() ?? "";
+  }
 }
 
 export function getFirebaseConfigStatus(): FirebaseConfigStatus {
@@ -255,7 +274,7 @@ export async function fetchCloudBackup(userId: string): Promise<AppData> {
     const payload = snapshot.data() as { data?: unknown };
     const restored = sanitizeAppData(payload.data);
     if (!restored) throw new Error("This backup could not be read.");
-    return restored;
+    return withoutBuiltInStarter(restored);
   } catch (error) {
     if (
       error instanceof Error &&

@@ -2,23 +2,9 @@
 
 MyBudget is a personal expense manager for Android and iOS. It keeps a monthly budget, category balances, transactions, and recurring expenses on the phone, and can optionally back that data up to Firebase.
 
-The first launch creates this budget:
+The first launch starts empty. The monthly total is ₹0, and there are no categories, expenses, or recurring templates. Set your own total in Manage, then add the categories and amounts that match your spending. Unallocated money stays on its own until you assign it to a category.
 
-| | |
-|---|---:|
-| Total monthly budget | ₹1,00,000 |
-| Rent | ₹23,000 |
-| Home | ₹5,000 |
-| LIC | ₹2,858 |
-| Health Insurance | ₹2,083 |
-| Mutual Fund | ₹35,000 |
-| For Me | ₹20,000 |
-| Allocated | ₹87,941 |
-| Unallocated | ₹12,059 |
-
-For Me starts with two editable expenses: Market ₹1,000 and Burgers ₹60. The unallocated amount is shown on its own and is not split across categories.
-
-Rent, LIC, and Health Insurance are also saved as monthly recurring templates. They are not posted until you tap **Generate due expenses**.
+Recurring expenses are optional. Add them yourself, then tap **Generate due expenses** when you want them posted.
 
 ## Requirements
 

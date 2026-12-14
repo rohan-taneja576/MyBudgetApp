@@ -1,103 +1,65 @@
-import type { AppData } from '@/src/types/budget';
-import type { Category } from '@/src/types/category';
-import type { RecurringExpense } from '@/src/types/recurringExpense';
-import type { Transaction } from '@/src/types/transaction';
-import { toISODate } from '@/src/utils/date';
+import type { AppData } from "@/src/types/budget";
 
-export const INITIAL_TOTAL_BUDGET = 100_000;
+export const INITIAL_TOTAL_BUDGET = 0;
 
-const SEED_CATEGORIES: Array<Pick<Category, 'id' | 'name' | 'monthlyBudget' | 'icon' | 'color'>> = [
-  { id: 'cat_rent', name: 'Rent', monthlyBudget: 23_000, icon: 'home-city-outline', color: '#3E6B54' },
-  { id: 'cat_home', name: 'Home', monthlyBudget: 5_000, icon: 'sofa-outline', color: '#6E8B74' },
-  { id: 'cat_lic', name: 'LIC', monthlyBudget: 2_858, icon: 'shield-account-outline', color: '#3D5A80' },
-  { id: 'cat_health', name: 'Health Insurance', monthlyBudget: 2_083, icon: 'heart-pulse', color: '#9C4A3C' },
-  { id: 'cat_mutual', name: 'Mutual Fund', monthlyBudget: 35_000, icon: 'chart-line', color: '#2F6F6A' },
-  { id: 'cat_for_me', name: 'For Me', monthlyBudget: 20_000, icon: 'account-outline', color: '#8A6A32' },
-];
+const BUILT_IN_CATEGORY_IDS = new Set([
+  "cat_rent",
+  "cat_home",
+  "cat_lic",
+  "cat_health",
+  "cat_mutual",
+  "cat_for_me",
+]);
+
+const BUILT_IN_TRANSACTION_IDS = new Set(["txn_market", "txn_burgers"]);
+
+const BUILT_IN_RECURRING_IDS = new Set(["rec_rent", "rec_lic", "rec_health"]);
 
 export function createInitialData(now = new Date()): AppData {
-  const timestamp = now.toISOString();
-  const today = toISODate(now);
-  const monthStart = `${today.slice(0, 7)}-01`;
-
-  const categories: Category[] = SEED_CATEGORIES.map((category) => ({
-    ...category,
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  }));
-
-  const transactions: Transaction[] = [
-    {
-      id: 'txn_market',
-      name: 'Market',
-      amount: 1_000,
-      categoryId: 'cat_for_me',
-      date: today,
-      notes: '',
-      createdAt: new Date(now.getTime() - 60_000).toISOString(),
-      updatedAt: new Date(now.getTime() - 60_000).toISOString(),
-    },
-    {
-      id: 'txn_burgers',
-      name: 'Burgers',
-      amount: 60,
-      categoryId: 'cat_for_me',
-      date: today,
-      notes: '',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    },
-  ];
-
-  const recurringExpenses: RecurringExpense[] = [
-    {
-      id: 'rec_rent',
-      name: 'Rent',
-      amount: 23_000,
-      categoryId: 'cat_rent',
-      frequency: 'monthly',
-      startDate: monthStart,
-      active: true,
-      notes: '',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    },
-    {
-      id: 'rec_lic',
-      name: 'LIC',
-      amount: 2_858,
-      categoryId: 'cat_lic',
-      frequency: 'monthly',
-      startDate: monthStart,
-      active: true,
-      notes: '',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    },
-    {
-      id: 'rec_health',
-      name: 'Health Insurance',
-      amount: 2_083,
-      categoryId: 'cat_health',
-      frequency: 'monthly',
-      startDate: monthStart,
-      active: true,
-      notes: '',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    },
-  ];
-
   return {
     version: 1,
-    categories,
-    transactions,
-    recurringExpenses,
+    categories: [],
+    transactions: [],
+    recurringExpenses: [],
     monthOverrides: [],
     settings: {
-      theme: 'light',
+      theme: "light",
       totalMonthlyBudget: INITIAL_TOTAL_BUDGET,
     },
-    updatedAt: timestamp,
+    updatedAt: now.toISOString(),
+  };
+}
+
+export function isBuiltInStarter(data: AppData): boolean {
+  const categories = data.categories.every((category) =>
+    BUILT_IN_CATEGORY_IDS.has(category.id),
+  );
+  const transactions = data.transactions.every((transaction) =>
+    BUILT_IN_TRANSACTION_IDS.has(transaction.id),
+  );
+  const recurring = data.recurringExpenses.every((item) =>
+    BUILT_IN_RECURRING_IDS.has(item.id),
+  );
+  const hasBuiltInRecord =
+    data.categories.some((category) => BUILT_IN_CATEGORY_IDS.has(category.id)) ||
+    data.transactions.some((transaction) =>
+      BUILT_IN_TRANSACTION_IDS.has(transaction.id),
+    ) ||
+    data.recurringExpenses.some((item) => BUILT_IN_RECURRING_IDS.has(item.id));
+  return categories && transactions && recurring && hasBuiltInRecord;
+}
+
+export function withoutBuiltInStarter(data: AppData, now = new Date()): AppData {
+  if (!isBuiltInStarter(data)) return data;
+  const fresh = createInitialData(now);
+  return {
+    ...fresh,
+    settings: {
+      ...fresh.settings,
+      theme: data.settings.theme,
+      ...(data.settings.lastBackupAt
+        ? { lastBackupAt: data.settings.lastBackupAt }
+        : {}),
+    },
   };
 }
